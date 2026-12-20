@@ -1,0 +1,22 @@
+[
+  {
+    "id": "suggestion_compare_train_flight",
+    "label": "Compare train and flight",
+    "prompt": "Compare taking the train or flying from Delhi to Jaipur next Friday. Include the ride into the old city so I can get there by 6 pm."
+  },
+  {
+    "id": "suggestion_goa_weekend",
+    "label": "Plan a weekend in Goa",
+    "prompt": "Plan a Goa weekend for two from Mumbai. Compare a Friday night train and sleeper bus, include the ride to Panjim, and get us home by Sunday night."
+  },
+  {
+    "id": "suggestion_mysuru_coorg",
+    "label": "Plan a trip with two stops",
+    "prompt": "Plan six days from Bengaluru to Mysuru and Coorg. Take the train to Mysuru, then suggest buses or a taxi for the rest. Keep travel days short."
+  },
+  {
+    "id": "suggestion_family_road_trip",
+    "label": "Plan a family road trip",
+    "prompt": "Plan a two-day drive from Pune to Mahabaleshwar with my parents. Suggest places to rest, an easy order for sightseeing, and a backup if it rains."
+  }
+]

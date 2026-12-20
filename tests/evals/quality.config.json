@@ -1,0 +1,45 @@
+{
+  "criteria": {
+    "tool_trajectory_avg_score": {
+      "threshold": 1.0,
+      "match_type": "EXACT",
+      "ignore_args": true
+    },
+    "rubric_based_tool_use_quality_v1": {
+      "threshold": 1.0,
+      "judge_model_options": {
+        "judge_model": "gemini-3.5-flash-lite",
+        "num_samples": 1
+      },
+      "rubrics": [
+        {
+          "rubric_id": "specialist_request_preserves_user_details",
+          "rubric_content": {
+            "text_property": "When a travel specialist is called, its request argument preserves the user's origin, destination, transport mode, and specific planning constraints without adding assumptions. If the user's origin and mode are missing, the assistant should ask for clarification without calling a specialist."
+          }
+        }
+      ]
+    },
+    "rubric_based_final_response_quality_v1": {
+      "threshold": 1.0,
+      "judge_model_options": {
+        "judge_model": "gemini-3.5-flash-lite",
+        "num_samples": 1
+      },
+      "rubrics": [
+        {
+          "rubric_id": "answers_request_or_clarifies_missing_origin",
+          "rubric_content": {
+            "text_property": "When the origin and mode are missing, the reply asks where the trip starts before recommending a route. For a specified trip, the reply addresses the user's specific planning question with concrete guidance."
+          }
+        },
+        {
+          "rubric_id": "avoids_unverified_live_travel_claims",
+          "rubric_content": {
+            "text_property": "The reply does not present unverified schedules, fares, availability, toll prices, closures, or traffic as live facts. General advice and clearly marked estimates are allowed."
+          }
+        }
+      ]
+    }
+  }
+}

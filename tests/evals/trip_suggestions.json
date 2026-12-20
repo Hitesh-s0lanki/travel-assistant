@@ -1,0 +1,47 @@
+{
+  "suggestion_compare_train_flight": {
+    "rubric": "Compare train and flight from Delhi to Jaipur for next Friday, account for the ride into the old city and the 6 pm deadline, and give a practical recommendation with time to spare. Label estimates and distinguish anything that needs timetable verification.",
+    "turn": {
+      "tools": [],
+      "plan": {"required_agents": ["railway_assistant", "flight_agent"]},
+      "tool_checks": [
+        {"agent": "orchestrator", "name": "railway_assistant", "request_terms": ["Delhi", "Jaipur"]},
+        {"agent": "orchestrator", "name": "flight_agent", "request_terms": ["Delhi", "Jaipur"]}
+      ],
+      "reply_terms": ["Jaipur", "train", "flight"]
+    }
+  },
+  "suggestion_goa_weekend": {
+    "rubric": "Plan a weekend for two from Mumbai to Goa. Compare the Friday night train and sleeper bus, explain the transfer to Panjim, and plan the return by Sunday night. Identify timing or availability that needs verification.",
+    "turn": {
+      "tools": [],
+      "plan": {"required_agents": ["railway_assistant", "bus_agent"]},
+      "tool_checks": [
+        {"agent": "orchestrator", "name": "railway_assistant", "request_terms": ["Mumbai", "Goa"]},
+        {"agent": "orchestrator", "name": "bus_agent", "request_terms": ["Mumbai", "Goa"]}
+      ],
+      "reply_terms": ["Friday", "Sunday", "train", "bus"]
+    }
+  },
+  "suggestion_mysuru_coorg": {
+    "rubric": "Propose a six-day itinerary starting in Bengaluru and covering Mysuru and Coorg. Include the train to Mysuru, explain practical bus or taxi choices for the remaining travel, and keep the travel days short.",
+    "turn": {
+      "tools": [],
+      "plan": {"required_agents": ["railway_assistant"], "one_of_agents": ["bus_agent", "roadway_agent"]},
+      "tool_checks": [
+        {"agent": "orchestrator", "name": "railway_assistant", "request_terms": ["Bengaluru", "Mysuru"]}
+      ],
+      "reply_terms": ["Mysuru", "Coorg", "train"]
+    }
+  },
+  "suggestion_family_road_trip": {
+    "rubric": "Give a realistic two-day drive from Pune to Mahabaleshwar for the traveller and their parents, with comfortable breaks, a sensible sightseeing order, and a useful rain backup. Mark driving times as estimates.",
+    "turn": {
+      "tools": ["roadway_agent"],
+      "tool_checks": [
+        {"agent": "orchestrator", "name": "roadway_agent", "request_terms": ["Pune", "Mahabaleshwar"]}
+      ],
+      "reply_terms": ["Mahabaleshwar", "rain"]
+    }
+  }
+}

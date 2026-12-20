@@ -1,0 +1,19 @@
+services:
+  cassandra:
+    image: cassandra:5.0.9
+    ports:
+      - "127.0.0.1:9042:9042"
+    environment:
+      MAX_HEAP_SIZE: 768M
+      HEAP_NEWSIZE: 128M
+    volumes:
+      - cassandra_data:/var/lib/cassandra
+    healthcheck:
+      test: ["CMD", "cqlsh", "-e", "SELECT release_version FROM system.local;"]
+      interval: 10s
+      timeout: 5s
+      start_period: 60s
+      retries: 12
+
+volumes:
+  cassandra_data:

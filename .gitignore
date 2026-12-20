@@ -1,0 +1,40 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Local environment files
+.env
+.env.*
+.env *
+.env~
+!.env.example
+
+# Tool caches
+.pytest_cache/
+.ruff_cache/
+.adk/
+
+# Test coverage
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+
+# macOS metadata
+.DS_Store
+
+# Generated offline road-trip data and native helper
+.road-trip-data/
+
+# Generated agent evaluation reports
+.eval-results/
+
+# Local background plans and ADK checkpoints
+.travel-workflows/

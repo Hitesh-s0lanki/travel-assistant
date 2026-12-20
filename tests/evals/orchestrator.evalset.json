@@ -1,0 +1,66 @@
+{
+  "eval_set_id": "orchestrator_routing",
+  "name": "Travel assistant routing",
+  "eval_cases": [
+    {
+      "eval_id": "missing_origin_and_mode",
+      "conversation": [
+        {
+          "user_content": {
+            "role": "user",
+            "parts": [{"text": "What's the best route to Mumbai?"}]
+          },
+          "intermediate_data": {"tool_uses": []}
+        }
+      ]
+    },
+    {
+      "eval_id": "train_planning",
+      "conversation": [
+        {
+          "user_content": {
+            "role": "user",
+            "parts": [{"text": "I'm planning to take a train from Pune to Mumbai. Help me figure out which railway stations to search when booking."}]
+          },
+          "intermediate_data": {"tool_uses": [{"name": "run_sub_agent", "args": {"agent_id": "railway_assistant"}}]}
+        }
+      ]
+    },
+    {
+      "eval_id": "bus_planning",
+      "conversation": [
+        {
+          "user_content": {
+            "role": "user",
+            "parts": [{"text": "Help me plan an overnight sleeper bus trip from Bengaluru to Hyderabad. What should I consider when choosing boarding and drop-off points?"}]
+          },
+          "intermediate_data": {"tool_uses": [{"name": "run_sub_agent", "args": {"agent_id": "bus_agent"}}]}
+        }
+      ]
+    },
+    {
+      "eval_id": "flight_planning",
+      "conversation": [
+        {
+          "user_content": {
+            "role": "user",
+            "parts": [{"text": "Help me plan a flight from Delhi to Mumbai. I'd like guidance on choosing between nonstop and connecting options with checked baggage."}]
+          },
+          "intermediate_data": {"tool_uses": [{"name": "run_sub_agent", "args": {"agent_id": "flight_agent"}}]}
+        }
+      ]
+    },
+    {
+      "eval_id": "driving_planning",
+      "conversation": [
+        {
+          "user_content": {
+            "role": "user",
+            "parts": [{"text": "I'm driving my own car from Pune to Goa. Help me plan rest stops and decide what to consider when choosing a route."}]
+          },
+          "intermediate_data": {"tool_uses": [{"name": "run_sub_agent", "args": {"agent_id": "roadway_agent"}}]}
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,107 @@
+name: Live agent evals
+
+on:
+  schedule:
+    - cron: '30 1 * * 1-6'
+    - cron: '30 1 * * 0'
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: Evaluation profile
+        type: choice
+        options:
+          - smoke
+          - regression
+          - quality
+        default: smoke
+      judge_provider:
+        description: Judge provider for quality evals
+        type: choice
+        options:
+          - openrouter
+          - gemini
+        default: openrouter
+
+permissions:
+  contents: read
+
+concurrency:
+  group: live-agent-evals
+  cancel-in-progress: false
+
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      EVAL_PROFILE: ${{ inputs.profile || (github.event.schedule == '30 1 * * 0' && 'quality') || 'smoke' }}
+      EVAL_JUDGE_PROVIDER: ${{ inputs.judge_provider || vars.EVAL_JUDGE_PROVIDER || 'gemini' }}
+    steps:
+      - name: Check live evaluation configuration
+        env:
+          GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+        run: |
+          if [ -z "$GOOGLE_API_KEY" ]; then
+            echo "::error::Live evals require the GOOGLE_API_KEY repository secret."
+            echo "Live evaluations could not run because the GOOGLE_API_KEY repository secret is missing." >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: latest-known
+          require-checksums: true
+      - name: Evaluate travel agents
+        id: evaluate
+        env:
+          GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: |
+          uv run --locked python -m tests.evals.run \
+            --profile "$EVAL_PROFILE" --judge-provider "$EVAL_JUDGE_PROVIDER" --output eval-report.json
+      - name: Publish evaluation report to Opik
+        id: opik
+        if: ${{ !cancelled() && (steps.evaluate.outcome == 'success' || steps.evaluate.outcome == 'failure') && (vars.OPIK_WORKSPACE != '' || vars.OPIK_URL_OVERRIDE != '') }}
+        env:
+          OPIK_API_KEY: ${{ secrets.OPIK_API_KEY }}
+          OPIK_WORKSPACE: ${{ vars.OPIK_WORKSPACE }}
+          OPIK_PROJECT_NAME: ${{ vars.OPIK_PROJECT_NAME }}
+          OPIK_URL_OVERRIDE: ${{ vars.OPIK_URL_OVERRIDE }}
+        run: |
+          if [ -f eval-report.json ]; then
+            uv run --locked python -m tests.evals.publish_opik eval-report.json
+          fi
+      - name: Summarize evaluation report
+        if: always() && steps.evaluate.outcome != 'skipped'
+        env:
+          OPIK_OUTCOME: ${{ steps.opik.outcome }}
+        run: |
+          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          import os
+          from pathlib import Path
+
+          path = Path('eval-report.json')
+          if not path.is_file():
+              print('The evaluator exited before producing a report.')
+              raise SystemExit(0)
+          report = json.loads(path.read_text())
+          cases = report['cases']
+          passed = sum(case['status'] == 'passed' for case in cases)
+          print(f"### {report['profile'].capitalize()} agent evals · {passed}/{len(cases)} passed\n")
+          if experiment := report.get('opik'):
+              print(f"[Open this experiment in Opik](<{experiment['url']}>)\n")
+          elif os.environ['OPIK_OUTCOME'] == 'failure':
+              print('Opik publishing failed. The evaluation report is available as a workflow artifact.\n')
+          print('| Case | Result |')
+          print('| --- | --- |')
+          for case in cases:
+              print(f"| `{case['case']['id']}` | {case['status']} |")
+          PY
+      - name: Upload evaluation report
+        if: always() && steps.evaluate.outcome != 'skipped'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: agent-eval-${{ github.run_id }}-${{ github.run_attempt }}
+          path: eval-report.json
+          retention-days: 14

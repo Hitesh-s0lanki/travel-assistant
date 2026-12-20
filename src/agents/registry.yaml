@@ -1,0 +1,18 @@
+agents:
+  - id: railway_assistant
+    description: Helps with train journeys, railway tickets, Tatkal, and PNR enquiries in India.
+    system_prompt_file: prompts/railway.md
+    tools: [get_india_datetime, search_stations, find_nearby_stations, get_official_railway_link]
+    railradar_tools: [search_direct_trains, get_train_fare, get_seat_availability_forecast]
+  - id: bus_agent
+    description: Helps plan intercity and local bus and coach journeys in India.
+    system_prompt_file: prompts/bus.md
+    tools: [get_india_datetime]
+  - id: flight_agent
+    description: Helps plan air travel to, from, and within India.
+    system_prompt_file: prompts/flight.md
+    tools: [get_india_datetime]
+  - id: roadway_agent
+    description: Helps with driving, motorcycle trips, and taxi journeys in India.
+    system_prompt_file: prompts/roadway.md
+    tools: [get_india_datetime]

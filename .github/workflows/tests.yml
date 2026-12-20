@@ -1,0 +1,56 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: latest-known
+          require-checksums: true
+      - run: uv sync --locked --group roadtrip
+      - name: Start Cassandra
+        run: docker compose up -d --wait --wait-timeout 180 cassandra
+      - name: Run pytest
+        env:
+          TEST_CASSANDRA_HOST: 127.0.0.1
+        run: >-
+          uv run --locked --group roadtrip python -m pytest
+          --cov=src
+          --cov-branch --cov-report=term-missing
+      - name: Run the k6 chat smoke test
+        env:
+          CASSANDRA_HOST: 127.0.0.1
+          APP_LOG_LEVEL: WARNING
+        run: |
+          uv run --no-sync python -m uvicorn --app-dir tests load.server:app --port 8000 > /tmp/travel-api.log 2>&1 &
+          api_pid=$!
+          trap 'kill "$api_pid" 2>/dev/null || true' EXIT
+          curl --fail --silent --show-error --retry 30 --retry-connrefused --retry-delay 1 http://127.0.0.1:8000/health
+          docker run --rm --network host -i grafana/k6:1.4.2 run - < tests/load/chat.js
+      - name: Show logs on failure
+        if: failure()
+        run: |
+          docker compose logs cassandra
+          if [ -f /tmp/travel-api.log ]; then cat /tmp/travel-api.log; fi
+
+  macos-road-trip:
+    runs-on: macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: latest-known
+          require-checksums: true
+      - run: uv run --locked --group roadtrip python -m pytest tests/test_road_trip.py tests/test_road_trip_cli.py
