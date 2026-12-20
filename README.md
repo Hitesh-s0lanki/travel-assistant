@@ -1,6 +1,22 @@
-# IRCTC Ticket Assistant
+# Travel Assistant
 
-FastAPI travel assistant for railway, bus, flight, and roadway journeys in India.
+A multi-agent travel assistant for India built with **Google Agent Development Kit (ADK)**, **Gemini**, **ObjectGraph (OG) prompts**, and **Opik** for agent evaluations and prompt versioning. It plans railway, bus, flight, and road journeys through a streaming web chat and provides an offline road-trip planner.
+
+## Features
+
+- **Google ADK multi-agent orchestration** with four travel specialists, tool calling, concurrent task plans, and durable background workflows.
+- **ObjectGraph prompts** with request-specific instruction selection, dependency resolution, a Markdown alternative, and side-by-side token estimates in the chat UI.
+- **Agent evals** with live smoke, regression, and LLM-judged quality profiles covering routing, tool calls, travel constraints, follow-ups, and multi-agent coordination.
+- **Opik integration** for publishing evaluation experiments, comparing case-level results, and versioning Markdown and OG prompts in the prompt library.
+- **Travel tools** for Indian railway station lookup, official railway links, optional RailRadar data, and offline road routing using OpenStreetMap.
+- **Streaming web chat** built with FastAPI, Next.js, and assistant-ui, with optional Cassandra session persistence.
+
+## Project guide
+
+- [Get started](#run-locally) and [launch the web frontend](#web-frontend).
+- [Google ADK agent architecture](#agent-architecture) and [ObjectGraph prompt format](#choose-a-prompt-format).
+- [Run agent evals](#run-agent-evals) and [publish results to Opik](#gpt-oss-judge-and-opik-dashboard).
+- [Evaluation coverage and requirements](docs/evals-platform.md).
 
 ## Run locally
 
